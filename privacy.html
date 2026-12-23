@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — FieldGuard Behaviours for Jira (FieldGuard Labs)</title>
+  <style>
+    body { max-width:820px; margin:40px auto; padding:0 20px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:#0f172a; line-height:1.65; }
+    a { color:#0052cc; }
+    h1, h2 { margin-top:28px; }
+    .box { background:#f1f5f9; padding:16px; border-radius:8px; }
+  </style>
+</head>
+<body>
+  <p><a href="./index.html">&larr; Back to FieldGuard Behaviours</a></p>
+  <h1>Privacy Policy — FieldGuard Behaviours for Jira</h1>
+  <p><strong>Effective Date:</strong> December 23, 2026 · <strong>Publisher:</strong> FieldGuard Labs (Atlassian Marketplace Vendor ID: 435052546)</p>
+
+  <div class="box">
+    <strong>Zero External Data Egress Summary:</strong> FieldGuard Behaviours for Jira is a 100% Pure-Forge app designed for Atlassian's <em>Runs on Atlassian</em> standard. All compute and storage run strictly inside Atlassian-managed Forge infrastructure. We do not operate external servers, do not transmit Jira customer data outside Atlassian, and do not store end-user personal data (PII).
+  </div>
+
+  <h2>1. Data Stored Inside Your Atlassian Tenant (Forge KVS)</h2>
+  <p>FieldGuard stores only administrator-defined configuration metadata inside Atlassian-managed Forge Storage (KVS) scoped to your Jira Cloud site:</p>
+  <ul>
+    <li>Behaviour rule definitions (rule names, field IDs, condition operators/values, target actions, rollout flags);</li>
+    <li>Jira UI Modifications registration ID (<code>uimId</code>).</li>
+  </ul>
+  <p><strong>We do NOT store</strong> Jira issue content, comments, attachments, user email addresses, usernames, or user account IDs.</p>
+
+  <h2>2. Runtime Processing</h2>
+  <p>When a user opens a Jira Create, View, or Transition screen, or triggers a Workflow Transition Validator, FieldGuard evaluates field values and (if a group condition or Admin-Only Safe Rollout is configured) reads the current user's Jira group names transiently in memory via Atlassian's official REST APIs (<code>read:jira-work</code>, <code>read:jira-user</code>). No user group lists or issue payloads are persisted or logged.</p>
+
+  <h2>3. Data Residency, Encryption &amp; Deletion</h2>
+  <p>Because all data remains exclusively inside Atlassian Forge storage, encryption in transit, encryption at rest, and data residency are managed directly by Atlassian under the Forge Shared Responsibility Model. Uninstalling FieldGuard Behaviours for Jira deletes all app-stored rules in accordance with Atlassian Forge lifecycle policies.</p>
+
+  <h2>4. Support Communications</h2>
+  <p>If you contact us for support via email or GitHub Issues, we use your contact details solely to resolve your support request and never sell or share them with third parties.</p>
+
+  <h2>5. Contact</h2>
+  <p>For privacy inquiries or data deletion questions, contact FieldGuard Labs via our <a href="./support.html">Support Page</a> or email <strong>spirittf@gmail.com</strong>.</p>
+</body>
+</html>

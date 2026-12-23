@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FieldGuard Behaviours for Jira — No-Code Conditional Fields &amp; Transition Gate</title>
+  <style>
+    :root { --bg:#f8fafc; --card:#fff; --text:#0f172a; --muted:#475569; --primary:#0052cc; --border:#e2e8f0; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+    .wrap { max-width:900px; margin:0 auto; padding:44px 20px 72px; }
+    .pill { display:inline-block; background:#e9f2ff; color:var(--primary); font-weight:600; font-size:13px; padding:5px 12px; border-radius:999px; margin-bottom:14px; }
+    h1 { font-size:34px; line-height:1.22; margin:0 0 14px; }
+    .sub { color:var(--muted); font-size:17px; margin:0 0 28px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; margin:24px 0; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; }
+    .card h3 { margin:0 0 8px; font-size:16px; }
+    .card p { margin:0; color:var(--muted); font-size:14.5px; }
+    .tool { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin:30px 0; }
+    label { display:block; font-weight:600; font-size:14px; margin:12px 0 6px; }
+    select, textarea { width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit; font-size:14px; }
+    button { margin-top:14px; background:var(--primary); color:#fff; border:none; border-radius:8px; padding:10px 18px; font-weight:600; cursor:pointer; }
+    .out { margin-top:14px; padding:14px; border-radius:8px; background:#f1f5f9; font-size:14px; white-space:pre-line; }
+    table { width:100%; border-collapse:collapse; margin:18px 0; background:var(--card); font-size:14px; }
+    th, td { border:1px solid var(--border); padding:10px 12px; text-align:left; }
+    th { background:#f1f5f9; }
+    nav { margin-bottom:24px; font-size:14px; }
+    nav a { color:var(--primary); margin-right:16px; text-decoration:none; font-weight:600; }
+    footer { margin-top:44px; padding-top:18px; border-top:1px solid var(--border); font-size:12.5px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a href="./index.html">Overview &amp; Compatibility Checker</a>
+      <a href="./support.html">Documentation &amp; Support</a>
+      <a href="./privacy.html">Privacy Policy</a>
+      <a href="./eula.html">Terms / EULA</a>
+    </nav>
+
+    <span class="pill">Runs on Atlassian · Pure Forge · Zero External Egress · Free ≤10 Users</span>
+    <h1>FieldGuard Behaviours for Jira</h1>
+    <p class="sub">
+      <strong>Single Source of Truth:</strong> Configure one no-code rule to drive real-time Jira UI Modifications (conditional show/hide, dynamic required, read-only locking, dropdown option filtering) AND enforce server-side Create &amp; Status Transition gates — with Pre-Flight Dry-Run Debugger and Admin-Only Safe Rollout built in.
+    </p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>1. Single Source of Truth</h3>
+        <p>Write one no-code condition rule. FieldGuard syncs it to Jira UI Modifications for live form guidance and pairs it with our server-side Jira Workflow Transition Validator so invalid data cannot cross status gates.</p>
+      </div>
+      <div class="card">
+        <h3>2. Pre-Flight Dry-Run Debugger</h3>
+        <p>Simulate any user group, view (Create, Issue View, Transition), and field state before rollout. Upfront compatibility warnings prevent silent Jira UIM surprises.</p>
+      </div>
+      <div class="card">
+        <h3>3. Admin-Only Safe Rollout</h3>
+        <p>Every rule and starter template begins in Admin-Only Canary mode. Test safely on your own admin account, then toggle live for all users in one click.</p>
+      </div>
+      <div class="card">
+        <h3>4. Pure Forge · Zero Egress</h3>
+        <p>100% hosted on Atlassian Forge compute and Forge KVS storage. Zero external servers, zero telemetry, zero customer data leaves Atlassian infrastructure.</p>
+      </div>
+    </div>
+
+    <h2>Honest Jira Cloud Platform Compatibility Matrix</h2>
+    <table>
+      <tr><th>Capability</th><th>Create Modal (GIC)</th><th>Issue View</th><th>Transition Screen</th><th>Notes</th></tr>
+      <tr><td>Hide / Show Field</td><td>Yes (UIM)</td><td>Yes (UIM)</td><td>Yes (UIM)</td><td>Workflow mistake-proofing (brief async load flash may occur; not for confidential security secrecy).</td></tr>
+      <tr><td>Make Field Required</td><td>Yes (UIM + Gate)</td><td>Transition Gate only</td><td>Yes (UIM + Gate)</td><td>Jira UIM does not enforce <code>setRequired</code> on inline Issue View edits; FieldGuard Workflow Validator enforces at status transitions.</td></tr>
+      <tr><td>Make Field Read-Only</td><td>Yes (UIM)</td><td>Yes (UIM)</td><td>Yes (UIM)</td><td>Prevents accidental edits by non-privileged groups.</td></tr>
+      <tr><td>Filter Dropdown Options</td><td>Yes (≤100 opts)</td><td>Yes (≤100 opts)</td><td>Yes (≤100 opts)</td><td>Uses Jira <code>setOptionsVisibility</code> (Atlassian cap: 100 option updates/field).</td></tr>
+      <tr><td>Bulk Edit / REST API</td><td colspan="3">Enforced only on Workflow Transitions (Create &amp; Status changes)</td><td>Jira workflow validators do not execute on non-transition inline edits or Bulk Edit.</td></tr>
+    </table>
+
+    <div class="tool">
+      <h2>Free Tool: Jira Cloud UIM &amp; ScriptRunner Behaviours Migration Checker</h2>
+      <p style="color:var(--muted);font-size:14px;margin-top:0;">Runs 100% locally in your browser (zero data transmitted). Check whether your Jira Data Center ScriptRunner Behaviour or conditional field requirement works cleanly on Jira Cloud Forge UI Modifications.</p>
+      <label for="viewSel">Target Jira Cloud View</label>
+      <select id="viewSel">
+        <option value="GIC">Global Issue Create (GIC)</option>
+        <option value="ISSUE_VIEW">Issue View (Inline Edit)</option>
+        <option value="ISSUE_TRANSITION">Workflow Transition Screen</option>
+        <option value="JSM_PORTAL">JSM Customer Portal</option>
+      </select>
+      <label for="actionSel">Desired Field Behaviour</label>
+      <select id="actionSel">
+        <option value="required">Conditionally Require Field</option>
+        <option value="hide">Conditionally Hide / Show Field</option>
+        <option value="readonly">Lock Field Read-Only by User Group</option>
+        <option value="options">Filter Dropdown Options Based on Another Field</option>
+      </select>
+      <label for="groovy">Optional: Paste ScriptRunner DC Behaviour Groovy snippet (runs locally in browser)</label>
+      <textarea id="groovy" rows="3" placeholder="e.g. getFieldByName('Root Cause').setRequired(true)"></textarea>
+      <button onclick="runCheck()">Check Jira Cloud Compatibility</button>
+      <div class="out" id="out">Select a view and behaviour above, then click Check.</div>
+    </div>
+
+    <footer>
+      <p><strong>FieldGuard Labs</strong> · Independent Atlassian Marketplace Partner (Vendor ID: 435052546). Not affiliated with or endorsed by Atlassian. "Atlassian", "Jira", and "Forge" are trademarks of Atlassian.</p>
+    </footer>
+  </div>
+  <script>
+    function runCheck() {
+      const v = document.getElementById('viewSel').value;
+      const a = document.getElementById('actionSel').value;
+      const g = document.getElementById('groovy').value || '';
+      const notes = [];
+      if (v === 'ISSUE_VIEW' && a === 'required') {
+        notes.push('WARNING: Jira Cloud UI Modifications cannot enforce setRequired(true) on inline Issue View edits. Pair your rule with a Jira Workflow Validator on status transitions.');
+      } else {
+        notes.push('SUPPORTED on Jira Cloud Forge UI Modifications (' + v + ' / ' + a + ').');
+      }
+      if (v === 'JSM_PORTAL') {
+        notes.push('NOTE: JSM Portal UI Modifications apply only to logged-in portal users (anonymous requests are not supported by Jira UIM).');
+      }
+      if (a === 'hide' || a === 'readonly') {
+        notes.push('NOTE: UIM loads asynchronously (brief flash possible). Use for workflow mistake-proofing and cleaner forms, not confidential security restrictions.');
+      }
+      if (a === 'options') {
+        notes.push('LIMIT: Jira setOptionsVisibility allows up to 100 option visibility updates per field per evaluation.');
+      }
+      if (/setRequired/i.test(g)) notes.push('Detected Groovy setRequired() -> Maps to FieldGuard Required Action + Workflow Transition Gate.');
+      if (/setHidden/i.test(g)) notes.push('Detected Groovy setHidden() -> Maps to FieldGuard Hide/Show Action.');
+      if (/setReadOnly/i.test(g)) notes.push('Detected Groovy setReadOnly() -> Maps to FieldGuard Read-Only Action.');
+      if (/setFieldOptions/i.test(g)) notes.push('Detected Groovy setFieldOptions() -> Maps to FieldGuard Dropdown Option Filter (setOptionsVisibility).');
+      if (/getCurrentUser|isUserInGroup/i.test(g)) notes.push('Detected Groovy Group Check -> Maps to FieldGuard userGroupIn / userGroupNotIn condition.');
+      document.getElementById('out').textContent = notes.join('\n\n');
+    }
+  </script>
+</body>
+</html>
