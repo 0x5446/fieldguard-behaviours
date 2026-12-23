@@ -28,8 +28,14 @@
   </ul>
   <p><strong>We do NOT store</strong> Jira issue content, comments, attachments, user email addresses, usernames, or user account IDs.</p>
 
-  <h2>2. Runtime Processing</h2>
-  <p>When a user opens a Jira Create, View, or Transition screen, or triggers a Workflow Transition Validator, FieldGuard evaluates field values and (if a group condition or Admin-Only Safe Rollout is configured) reads the current user's Jira group names transiently in memory via Atlassian's official REST APIs (<code>read:jira-work</code>, <code>read:jira-user</code>). No user group lists or issue payloads are persisted or logged.</p>
+  <h2>2. Runtime Processing &amp; Jira API Scopes</h2>
+  <p>FieldGuard requests only the minimum Forge scopes required to operate:</p>
+  <ul>
+    <li><code>storage:app</code> — stores administrator-defined rule JSON and UIM registration ID inside Atlassian-managed Forge KVS.</li>
+    <li><code>manage:jira-configuration</code> — registers, updates, and deletes FieldGuard's Jira UI Modifications definitions and reads live Jira project IDs for context binding (invoked only by Jira administrators).</li>
+    <li><code>read:jira-work</code> &amp; <code>read:jira-user</code> — transiently evaluates issue field values and (when group conditions or Admin-Only Safe Rollout are enabled) reads current user group names in memory during screen load or workflow transition validation.</li>
+  </ul>
+  <p>No user group lists or issue payloads are persisted or logged outside your Atlassian tenant.</p>
 
   <h2>3. Data Residency, Encryption &amp; Deletion</h2>
   <p>Because all data remains exclusively inside Atlassian Forge storage, encryption in transit, encryption at rest, and data residency are managed directly by Atlassian under the Forge Shared Responsibility Model. Uninstalling FieldGuard Behaviours for Jira deletes all app-stored rules in accordance with Atlassian Forge lifecycle policies.</p>

@@ -69,7 +69,7 @@
       <tr><td>Hide / Show Field</td><td>Yes (UIM)</td><td>Yes (UIM)</td><td>Yes (UIM)</td><td>Workflow mistake-proofing (brief async load flash may occur; not for confidential security secrecy).</td></tr>
       <tr><td>Make Field Required</td><td>Yes (UIM + Gate)</td><td>Transition Gate only</td><td>Yes (UIM + Gate)</td><td>Jira UIM does not enforce <code>setRequired</code> on inline Issue View edits; FieldGuard Workflow Validator enforces at status transitions.</td></tr>
       <tr><td>Make Field Read-Only</td><td>Yes (UIM)</td><td>Yes (UIM)</td><td>Yes (UIM)</td><td>Prevents accidental edits by non-privileged groups.</td></tr>
-      <tr><td>Filter Dropdown Options</td><td>Yes (≤100 opts)</td><td>Yes (≤100 opts)</td><td>Yes (≤100 opts)</td><td>Uses Jira <code>setOptionsVisibility</code> (Atlassian cap: 100 option updates/field).</td></tr>
+      <tr><td>Filter Dropdown Options</td><td>Yes (≤100 opts)</td><td>Yes (≤100 opts)</td><td>Yes (≤100 opts)</td><td>Uses Jira <code>setOptionsVisibility</code> with Jira Option IDs (Atlassian cap: 100 option updates/field).</td></tr>
       <tr><td>Bulk Edit / REST API</td><td colspan="3">Enforced only on Workflow Transitions (Create &amp; Status changes)</td><td>Jira workflow validators do not execute on non-transition inline edits or Bulk Edit.</td></tr>
     </table>
 
@@ -79,8 +79,8 @@
       <label for="viewSel">Target Jira Cloud View</label>
       <select id="viewSel">
         <option value="GIC">Global Issue Create (GIC)</option>
-        <option value="ISSUE_VIEW">Issue View (Inline Edit)</option>
-        <option value="ISSUE_TRANSITION">Workflow Transition Screen</option>
+        <option value="IssueView">Issue View (Inline Edit)</option>
+        <option value="IssueTransition">Workflow Transition Screen</option>
         <option value="JSM_PORTAL">JSM Customer Portal</option>
       </select>
       <label for="actionSel">Desired Field Behaviour</label>
@@ -106,7 +106,7 @@
       const a = document.getElementById('actionSel').value;
       const g = document.getElementById('groovy').value || '';
       const notes = [];
-      if (v === 'ISSUE_VIEW' && a === 'required') {
+      if (v === 'IssueView' && a === 'required') {
         notes.push('WARNING: Jira Cloud UI Modifications cannot enforce setRequired(true) on inline Issue View edits. Pair your rule with a Jira Workflow Validator on status transitions.');
       } else {
         notes.push('SUPPORTED on Jira Cloud Forge UI Modifications (' + v + ' / ' + a + ').');
@@ -118,7 +118,7 @@
         notes.push('NOTE: UIM loads asynchronously (brief flash possible). Use for workflow mistake-proofing and cleaner forms, not confidential security restrictions.');
       }
       if (a === 'options') {
-        notes.push('LIMIT: Jira setOptionsVisibility allows up to 100 option visibility updates per field per evaluation.');
+        notes.push('LIMIT: Jira setOptionsVisibility requires Option IDs (e.g. "5" for Lowest Priority) and allows up to 100 option visibility updates per field per evaluation.');
       }
       if (/setRequired/i.test(g)) notes.push('Detected Groovy setRequired() -> Maps to FieldGuard Required Action + Workflow Transition Gate.');
       if (/setHidden/i.test(g)) notes.push('Detected Groovy setHidden() -> Maps to FieldGuard Hide/Show Action.');
