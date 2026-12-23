@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Filter Jira Cloud Dropdown Options Dynamically Without Code (setOptionsVisibility Guide)</title>
+  <meta name="description" content="Practical Jira Cloud admin guide to dynamically filtering Priority and Select List dropdown options using Forge UI Modifications setOptionsVisibility — Option IDs vs names, 100-option cap, and clean onChange reset." />
+  <link rel="canonical" href="https://0x5446.github.io/fieldguard-behaviours/guides/filter-jira-dropdown-options-dynamically-without-code.html" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "How to Filter Jira Cloud Dropdown Options Dynamically Without Code (setOptionsVisibility Guide)",
+    "author": { "@type": "Organization", "name": "FieldGuard Labs" },
+    "datePublished": "2026-12-23",
+    "dateModified": "2026-12-23",
+    "description": "Avoid the 4 biggest Jira Cloud setOptionsVisibility pitfalls: Option IDs vs labels, blacklist vs whitelist semantics, resetting onChange, and the 100-option Atlassian cap."
+  }
+  </script>
+  <style>
+    :root { --bg:#f8fafc; --card:#fff; --text:#0f172a; --muted:#475569; --primary:#0052cc; --border:#e2e8f0; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:var(--bg); color:var(--text); line-height:1.7; }
+    .wrap { max-width:860px; margin:0 auto; padding:40px 20px 72px; }
+    nav { margin-bottom:24px; font-size:14px; }
+    nav a { color:var(--primary); margin-right:16px; text-decoration:none; font-weight:600; }
+    h1 { font-size:32px; line-height:1.25; margin:0 0 12px; }
+    h2 { margin-top:32px; font-size:22px; }
+    .meta { color:var(--muted); font-size:14px; margin-bottom:24px; }
+    .callout { background:#eff6ff; border-left:4px solid var(--primary); padding:16px 18px; border-radius:6px; margin:20px 0; }
+    .warn { background:#fffbeb; border-left:4px solid #d97706; padding:16px 18px; border-radius:6px; margin:20px 0; }
+    pre { background:#0f172a; color:#f8fafc; padding:16px; border-radius:8px; overflow-x:auto; font-size:13px; line-height:1.5; }
+    code { background:#e2e8f0; padding:2px 6px; border-radius:4px; font-size:13px; }
+    pre code { background:none; padding:0; color:inherit; }
+    table { width:100%; border-collapse:collapse; margin:20px 0; background:var(--card); font-size:14px; }
+    th, td { border:1px solid var(--border); padding:10px 12px; text-align:left; }
+    th { background:#f1f5f9; }
+    footer { margin-top:44px; padding-top:18px; border-top:1px solid var(--border); font-size:13px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a href="../index.html">&larr; FieldGuard Home &amp; Compatibility Checker</a>
+      <a href="./scriptrunner-behaviours-jira-cloud-alternatives.html">ScriptRunner vs No-Code Forge</a>
+      <a href="./jira-issue-view-setrequired-limitation-workflow-validator.html">Issue View setRequired Guide</a>
+      <a href="../support.html">Support</a>
+    </nav>
+
+    <h1>How to Filter Jira Cloud Dropdown Options Dynamically Without Code</h1>
+    <p class="meta">Updated December 23, 2026 · By FieldGuard Labs (Tracking JSDCLOUD-10780 &amp; Jira UIM Best Practices)</p>
+
+    <div class="callout">
+      <strong>Common Admin Request:</strong> <em>"When Issue Type is Bug, hide 'Lowest' from the Priority dropdown — or when Category is Hardware, show only hardware subcategories in our Select List."</em> Native Jira Field Configurations can't filter options dynamically based on another field's live value, so Jira Cloud solves this via Forge UI Modifications' <code>field.setOptionsVisibility(optionIds, isVisible)</code>.
+    </div>
+
+    <h2>1. The 4 Pitfalls That Break Most Custom Dropdown Filters</h2>
+    <table>
+      <tr>
+        <th>Pitfall</th>
+        <th>What Goes Wrong</th>
+        <th>The Correct Jira Cloud Behaviour</th>
+      </tr>
+      <tr>
+        <td><strong>1. Passing Labels Instead of Option IDs</strong></td>
+        <td>Passing <code>["Lowest"]</code> silently does nothing</td>
+        <td>Jira's <code>setOptionsVisibility</code> requires <strong>Option IDs</strong> (e.g. <code>"5"</code> for standard Lowest Priority, or numeric custom field option IDs like <code>"10042"</code>)</td>
+      </tr>
+      <tr>
+        <td><strong>2. Blacklist vs Whitelist Semantics</strong></td>
+        <td>Calling <code>setOptionsVisibility(["5"], true)</code> to "restore" option 5 actually <strong>hides every other option</strong>!</td>
+        <td><code>isVisible = true</code> is <strong>whitelist mode</strong> (show ONLY these IDs). <code>isVisible = false</code> is <strong>blacklist mode</strong> (hide ONLY these IDs)</td>
+      </tr>
+      <tr>
+        <td><strong>3. Sticky State on <code>onChange</code></strong></td>
+        <td>User switches Issue Type from <em>Bug</em> back to <em>Task</em>, and <em>Lowest</em> stays hidden until page reload</td>
+        <td>Restore all options cleanly by calling <code>field.setOptionsVisibility([], false)</code> (blacklist 0 options = show all)</td>
+      </tr>
+      <tr>
+        <td><strong>4. The 100-Option Hard Cap</strong></td>
+        <td>Trying to hide 150 options in a single field fails</td>
+        <td>Atlassian enforces a maximum of <strong>100 option visibility updates per field</strong> per evaluation</td>
+      </tr>
+    </table>
+
+    <h2>2. Exact <code>@forge/jira-bridge</code> API Pattern</h2>
+    <p>If you are building your own Forge UI Modifications app, here is the exact verified signature:</p>
+    <pre><code>// Hide Priority Option ID "5" (Lowest) when Issue Type is Bug:
+priorityField.setOptionsVisibility(["5"], false);
+
+// Whitelist ONLY Option IDs "1" (Highest) and "2" (High):
+priorityField.setOptionsVisibility(["1", "2"], true);
+
+// Cleanly restore ALL options when condition stops matching on onChange:
+priorityField.setOptionsVisibility([], false);</code></pre>
+
+    <h2>3. How to Find Your Jira Option IDs in 15 Seconds</h2>
+    <ul>
+      <li><strong>Standard Priorities:</strong> Open <code>https://&lt;your-site&gt;.atlassian.net/rest/api/3/priority</code> in your browser while logged in. Standard Jira IDs are typically <code>1</code> = Highest, <code>2</code> = High, <code>3</code> = Medium, <code>4</code> = Low, <code>5</code> = Lowest.</li>
+      <li><strong>Custom Select / Multi-Select / Radio / Checkbox Fields:</strong> Go to <strong>Jira Settings &rarr; Issues &rarr; Custom fields &rarr; Contexts and default value &rarr; Edit Options</strong> and hover over <em>Edit</em> on any option — the URL ends with <code>selectedValue=10042</code> (that number is your Option ID).</li>
+    </ul>
+
+    <h2>4. Doing It Without Code (With Safe Rollout &amp; Auto-Reset)</h2>
+    <p>With <a href="../index.html">FieldGuard Behaviours for Jira</a> (Pure Forge, <em>Runs on Atlassian</em>, free for up to 10 users):</p>
+    <ol>
+      <li>Enable our built-in starter template <strong>Hide "Lowest" Priority (Option ID 5) on Bug Create</strong> in 1 click (or create any custom Select List filter rule).</li>
+      <li>FieldGuard automatically handles Option ID validation, the 100-option cap warning, clean <code>([], false)</code> restoration on <code>onChange</code>, AND server-side Workflow Transition validation so disallowed options cannot bypass the form.</li>
+      <li>Verify safely in <strong>Admin-Only Safe Rollout</strong> mode before flipping live to your entire team.</li>
+    </ol>
+
+    <footer>
+      <p><strong>FieldGuard Labs</strong> · <a href="../index.html">Free Jira Cloud UIM Compatibility Checker</a> · <a href="../support.html">Documentation &amp; Support</a></p>
+    </footer>
+  </div>
+</body>
+</html>

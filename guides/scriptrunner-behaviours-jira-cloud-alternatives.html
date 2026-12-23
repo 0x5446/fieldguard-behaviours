@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScriptRunner Behaviours on Jira Cloud vs No-Code Forge Alternatives (2026 Guide)</title>
+  <meta name="description" content="Honest engineering and pricing comparison of ScriptRunner Behaviours on Jira Cloud versus native Pure-Forge no-code conditional field alternatives (Runs on Atlassian, zero egress)." />
+  <link rel="canonical" href="https://0x5446.github.io/fieldguard-behaviours/guides/scriptrunner-behaviours-jira-cloud-alternatives.html" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "ScriptRunner Behaviours on Jira Cloud vs No-Code Forge Alternatives (2026 Guide)",
+    "author": { "@type": "Organization", "name": "FieldGuard Labs" },
+    "datePublished": "2026-12-23",
+    "dateModified": "2026-12-23",
+    "description": "Honest comparison of ScriptRunner Behaviours for Jira Cloud and lightweight Pure-Forge conditional field apps built on jira:uiModifications and jira:workflowValidator."
+  }
+  </script>
+  <style>
+    :root { --bg:#f8fafc; --card:#fff; --text:#0f172a; --muted:#475569; --primary:#0052cc; --border:#e2e8f0; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:var(--bg); color:var(--text); line-height:1.7; }
+    .wrap { max-width:860px; margin:0 auto; padding:40px 20px 72px; }
+    nav { margin-bottom:24px; font-size:14px; }
+    nav a { color:var(--primary); margin-right:16px; text-decoration:none; font-weight:600; }
+    h1 { font-size:32px; line-height:1.25; margin:0 0 12px; }
+    h2 { margin-top:32px; font-size:22px; }
+    .meta { color:var(--muted); font-size:14px; margin-bottom:24px; }
+    .callout { background:#eff6ff; border-left:4px solid var(--primary); padding:16px 18px; border-radius:6px; margin:20px 0; }
+    .warn { background:#fffbeb; border-left:4px solid #d97706; padding:16px 18px; border-radius:6px; margin:20px 0; }
+    table { width:100%; border-collapse:collapse; margin:20px 0; background:var(--card); font-size:14px; }
+    th, td { border:1px solid var(--border); padding:10px 12px; text-align:left; vertical-align:top; }
+    th { background:#f1f5f9; }
+    code { background:#e2e8f0; padding:2px 6px; border-radius:4px; font-size:13px; }
+    footer { margin-top:44px; padding-top:18px; border-top:1px solid var(--border); font-size:13px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a href="../index.html">&larr; FieldGuard Home &amp; Compatibility Checker</a>
+      <a href="./jira-issue-view-setrequired-limitation-workflow-validator.html">Issue View setRequired Guide</a>
+      <a href="./filter-jira-dropdown-options-dynamically-without-code.html">Dropdown Option Filtering</a>
+      <a href="../support.html">Support</a>
+    </nav>
+
+    <h1>ScriptRunner Behaviours on Jira Cloud vs No-Code Forge Alternatives (2026 Honest Guide)</h1>
+    <p class="meta">Updated December 23, 2026 · By FieldGuard Labs (Pure-Forge Atlassian Marketplace Partner)</p>
+
+    <div class="callout">
+      <strong>TL;DR:</strong> On Jira Cloud, <em>every</em> Behaviours app — including ScriptRunner Cloud — runs on the exact same Atlassian Forge <code>jira:uiModifications</code> platform API. If you need complex Groovy/JavaScript automation, custom JQL functions, and script listeners across your entire Jira instance, ScriptRunner Cloud is still the powerhouse. If you only migrated for <strong>conditional required fields, show/hide fields, read-only locking, or dropdown option filtering</strong>, paying $3,000+/yr (100 users) and writing JavaScript scripts is often unnecessary overhead.
+    </div>
+
+    <h2>1. Why ScriptRunner Behaviours Feels Different on Jira Cloud vs Data Center</h2>
+    <p>In Jira Data Center, ScriptRunner Behaviours injected Groovy directly into Jira's server-side Velocity/AUI rendering pipeline. On Jira Cloud, Atlassian forbids direct DOM injection for security and stability reasons. Instead, Atlassian provides one official extension point: <strong>Forge UI Modifications (<code>jira:uiModifications</code>)</strong>.</p>
+    <p>That architectural shift means two critical realities apply to <em>every</em> vendor on Jira Cloud:</p>
+    <ul>
+      <li><strong>No Groovy on Cloud UIM:</strong> ScriptRunner Cloud Behaviours requires rewriting Data Center Groovy snippets into JavaScript/TypeScript.</li>
+      <li><strong>Identical Jira Cloud UIM limits:</strong> All vendors share the same Atlassian UIM boundaries — including asynchronous load rendering, the 100-option cap on <code>setOptionsVisibility</code>, and the lack of <code>setRequired(true)</code> enforcement on inline Issue View edits.</li>
+    </ul>
+
+    <h2>2. Side-by-Side Comparison (100-User Jira Cloud Site)</h2>
+    <table>
+      <tr>
+        <th>Dimension</th>
+        <th>ScriptRunner for Jira Cloud</th>
+        <th>Pure-Forge No-Code Behaviours (e.g. FieldGuard Behaviours)</th>
+      </tr>
+      <tr>
+        <td><strong>Primary Use Case</strong></td>
+        <td>Full scripting platform (listeners, JQL functions, custom REST endpoints, scheduled jobs, Behaviours)</td>
+        <td>Dedicated conditional fields, show/hide, read-only locking, dropdown option filtering &amp; workflow transition gates</td>
+      </tr>
+      <tr>
+        <td><strong>Configuration Style</strong></td>
+        <td>Code-first (JavaScript/TypeScript scripts per behaviour)</td>
+        <td>No-code condition/action builder + 5 one-click starter templates</td>
+      </tr>
+      <tr>
+        <td><strong>Hosting &amp; Data Residency</strong></td>
+        <td>Vendor-managed external cloud infrastructure (varies by feature)</td>
+        <td><strong>100% Pure Forge (Runs on Atlassian)</strong> — zero external servers, zero external data egress, zero PII stored</td>
+      </tr>
+      <tr>
+        <td><strong>Pre-Rollout Safety</strong></td>
+        <td>Manual testing in sandbox or project scoping</td>
+        <td>Built-in <strong>Pre-Flight Dry-Run Debugger</strong> + <strong>Admin-Only Safe Rollout</strong> canary mode</td>
+      </tr>
+      <tr>
+        <td><strong>Server-Side Transition Guard</strong></td>
+        <td>Requires writing a separate Workflow Validator script</td>
+        <td><strong>Single Source of Truth:</strong> same no-code rule drives both UIM forms and linked <code>jira:workflowValidator</code> (with ADF empty checks)</td>
+      </tr>
+      <tr>
+        <td><strong>Typical Annual Cost (50–100 Users)</strong></td>
+        <td>~$1,500–$3,000+/yr (priced for full scripting suite)</td>
+        <td><strong>Free for 1–10 users</strong>; ~$485/yr (50u) / ~$970/yr (100u) via Atlassian billing</td>
+      </tr>
+    </table>
+
+    <h2>3. When You SHOULD Choose ScriptRunner Cloud Instead</h2>
+    <p>We believe in honest tool selection. Stay with ScriptRunner Cloud if you need:</p>
+    <ul>
+      <li>Custom JQL functions (e.g. <code>issueFunction in linkedIssuesOf(...)</code>);</li>
+      <li>Complex external REST API calls during form load (which require external egress outside <em>Runs on Atlassian</em>);</li>
+      <li>Custom scripted post-functions, scheduled jobs, or deep multi-project orchestration beyond field behaviours.</li>
+    </ul>
+
+    <h2>4. When a Pure-Forge No-Code Alternative Wins</h2>
+    <p>A focused Pure-Forge app like <a href="../index.html">FieldGuard Behaviours for Jira</a> is the better fit when:</p>
+    <ul>
+      <li>Your team is migrating from Jira Data Center and only used 3–15 Behaviours rules (conditional required fields, hiding irrelevant fields by Issue Type, locking Due Date for non-admins, or filtering Priority/Select options);</li>
+      <li>Your security/InfoSec review strictly prefers <strong>Runs on Atlassian</strong> apps with zero external data egress;</li>
+      <li>You want non-developer Jira Admins to maintain rules safely without debugging JavaScript or risking breaking Global Issue Create for the entire company.</li>
+    </ul>
+
+    <div class="warn">
+      <strong>Try Before You Migrate:</strong> Paste your old Data Center ScriptRunner Groovy snippet into our <a href="../index.html">Free Client-Side Jira Cloud Compatibility Checker</a> (runs 100% in your browser, zero data sent) to instantly see which methods map cleanly to Jira Cloud Forge UI Modifications.
+    </div>
+
+    <footer>
+      <p><strong>FieldGuard Labs</strong> · Independent Atlassian Marketplace Partner (Vendor ID: 435052546). Not affiliated with Atlassian or Adaptavist. All product names and trademarks belong to their respective owners.</p>
+    </footer>
+  </div>
+</body>
+</html>

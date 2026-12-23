@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Why Jira Cloud UI Modifications Can't Enforce setRequired on Issue View (And How to Fix It)</title>
+  <meta name="description" content="Technical breakdown of why Jira Cloud Forge jira:uiModifications cannot enforce setRequired(true) on inline Issue View edits, how ADF rich-text empty checks fail, and how to pair UIM with jira:workflowValidator." />
+  <link rel="canonical" href="https://0x5446.github.io/fieldguard-behaviours/guides/jira-issue-view-setrequired-limitation-workflow-validator.html" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Why Jira Cloud UI Modifications Can't Enforce setRequired on Issue View (And How to Fix It)",
+    "author": { "@type": "Organization", "name": "FieldGuard Labs" },
+    "datePublished": "2026-12-23",
+    "dateModified": "2026-12-23",
+    "description": "How to combine Jira UI Modifications and Forge Workflow Validators (with ADF empty checking) to prevent blank fields from crossing workflow transitions."
+  }
+  </script>
+  <style>
+    :root { --bg:#f8fafc; --card:#fff; --text:#0f172a; --muted:#475569; --primary:#0052cc; --border:#e2e8f0; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:var(--bg); color:var(--text); line-height:1.7; }
+    .wrap { max-width:860px; margin:0 auto; padding:40px 20px 72px; }
+    nav { margin-bottom:24px; font-size:14px; }
+    nav a { color:var(--primary); margin-right:16px; text-decoration:none; font-weight:600; }
+    h1 { font-size:32px; line-height:1.25; margin:0 0 12px; }
+    h2 { margin-top:32px; font-size:22px; }
+    .meta { color:var(--muted); font-size:14px; margin-bottom:24px; }
+    .callout { background:#eff6ff; border-left:4px solid var(--primary); padding:16px 18px; border-radius:6px; margin:20px 0; }
+    .warn { background:#fffbeb; border-left:4px solid #d97706; padding:16px 18px; border-radius:6px; margin:20px 0; }
+    pre { background:#0f172a; color:#f8fafc; padding:16px; border-radius:8px; overflow-x:auto; font-size:13px; line-height:1.5; }
+    code { background:#e2e8f0; padding:2px 6px; border-radius:4px; font-size:13px; }
+    pre code { background:none; padding:0; color:inherit; }
+    table { width:100%; border-collapse:collapse; margin:20px 0; background:var(--card); font-size:14px; }
+    th, td { border:1px solid var(--border); padding:10px 12px; text-align:left; }
+    th { background:#f1f5f9; }
+    footer { margin-top:44px; padding-top:18px; border-top:1px solid var(--border); font-size:13px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a href="../index.html">&larr; FieldGuard Home &amp; Compatibility Checker</a>
+      <a href="./scriptrunner-behaviours-jira-cloud-alternatives.html">ScriptRunner vs No-Code Forge</a>
+      <a href="./filter-jira-dropdown-options-dynamically-without-code.html">Dropdown Option Filtering</a>
+      <a href="../support.html">Support</a>
+    </nav>
+
+    <h1>Why Jira Cloud UI Modifications Can't Enforce <code>setRequired</code> on Issue View (And How to Fix It)</h1>
+    <p class="meta">Updated December 23, 2026 · By FieldGuard Labs (Tracking JRACLOUD-41352 &amp; JRACLOUD-69298)</p>
+
+    <div class="callout">
+      <strong>The #1 Jira Cloud Conditional Fields Trap:</strong> You configure a rule that makes <code>Description</code> or <code>Root Cause</code> required when <code>Priority = High</code>. It works on the Create Issue modal (<code>GIC</code>) — then a user opens an existing ticket in <strong>Issue View</strong>, bumps Priority to <code>High</code> inline, leaves Description empty, and transitions it to <em>In Progress</em> without any error!
+    </div>
+
+    <h2>1. Why Does This Happen on Jira Cloud?</h2>
+    <p>Jira Cloud's Issue View uses <strong>inline auto-saving</strong>: each individual field saves immediately on blur via REST without a form-level Submit button. Because there is no submit barrier on Issue View, Atlassian's Forge <code>jira:uiModifications</code> API intentionally ignores <code>field.setRequired(true)</code> on <code>IssueView</code>.</p>
+    <p>Even worse, users can still update issues via REST API or leave fields blank after changing a trigger field inline.</p>
+
+    <h2>2. Exact View-by-View Enforcement Matrix</h2>
+    <table>
+      <tr>
+        <th>Jira Cloud Surface</th>
+        <th>UIM <code>setRequired(true)</code></th>
+        <th><code>jira:workflowValidator</code> Gate</th>
+        <th>Recommended Pattern</th>
+      </tr>
+      <tr>
+        <td><strong>Global Issue Create (<code>GIC</code>)</strong></td>
+        <td>Supported (live red asterisk + submit block)</td>
+        <td>Supported (Create transition)</td>
+        <td>Use UIM for instant UX + Validator for server-side guarantee</td>
+      </tr>
+      <tr>
+        <td><strong>Workflow Transition Screen (<code>IssueTransition</code>)</strong></td>
+        <td>Supported</td>
+        <td>Supported (Status transition)</td>
+        <td>Pair UIM + Workflow Transition Validator</td>
+      </tr>
+      <tr>
+        <td><strong>Issue View Inline Edit (<code>IssueView</code>)</strong></td>
+        <td><strong>Not supported by Jira UIM</strong></td>
+        <td>Does not fire until next status transition</td>
+        <td>Block invalid status progression with Workflow Validator</td>
+      </tr>
+      <tr>
+        <td><strong>Bulk Edit / Non-Transition REST PUT</strong></td>
+        <td>Not executed</td>
+        <td>Not executed (Jira platform boundary)</td>
+        <td>Enforce at workflow status gates rather than relying solely on UI</td>
+      </tr>
+    </table>
+
+    <h2>3. The Second Hidden Pitfall: Empty ADF JSON Looks "Truthy"!</h2>
+    <p>If you write a custom Jira Expression or Forge Workflow Validator to check whether <code>description</code> is filled, watch out for Jira Cloud's <strong>Atlassian Document Format (ADF)</strong>. When a user clears a rich-text field, Jira often sends a non-null JSON object instead of <code>""</code>:</p>
+    <pre><code>{
+  "type": "doc",
+  "version": 1,
+  "content": [
+    { "type": "paragraph", "content": [] }
+  ]
+}</code></pre>
+    <p>A naive check like <code>issue.description != null &amp;&amp; issue.description != ""</code> evaluates to <code>true</code> on an empty ADF document! In a Jira Expression, you must check:</p>
+    <pre><code>!(["High", "Highest"].includes(issue.priority?.name)) ||
+(issue.description != null &amp;&amp; issue.description.plainText.trim().length > 0)</code></pre>
+
+    <h2>4. The Single-Source-of-Truth Pattern (Zero Duplication)</h2>
+    <p>Maintaining separate UI rules and separate Workflow Validator expressions quickly drifts out of sync. In <a href="../index.html">FieldGuard Behaviours for Jira</a>:</p>
+    <ol>
+      <li>You define <strong>one no-code rule</strong> (e.g., <em>When Priority is High or Highest &rarr; Description is Required</em>).</li>
+      <li>FieldGuard automatically syncs that rule to Jira UI Modifications (<code>GIC</code> and <code>IssueTransition</code>) AND warns you upfront if you attach a required rule to <code>IssueView</code>.</li>
+      <li>You attach our bundled <strong>FieldGuard Conditional Transition Gate</strong> (<code>jira:workflowValidator</code>) to your workflow transitions — supporting both Company-Managed and Team-Managed projects, recursively parsing ADF text/mentions/media so empty paragraphs never slip past your status gates.</li>
+    </ol>
+
+    <div class="warn">
+      <strong>Bonus Production Safeguard:</strong> Always ensure any paid Forge Workflow Validator <strong>fails open</strong> if a trial expires so an expired license can never lock your entire engineering team out of transitioning Jira tickets. FieldGuard enforces fail-open licensing by design.
+    </div>
+
+    <footer>
+      <p><strong>FieldGuard Labs</strong> · <a href="../index.html">Try the Free Jira Cloud UIM Compatibility Checker</a> · <a href="../privacy.html">Zero-Egress Privacy Policy</a></p>
+    </footer>
+  </div>
+</body>
+</html>
