@@ -33,7 +33,7 @@
   <ul>
     <li><code>storage:app</code> — stores administrator-defined rule JSON and UIM registration ID inside Atlassian-managed Forge KVS.</li>
     <li><code>manage:jira-configuration</code> — registers, updates, and deletes FieldGuard's Jira UI Modifications definitions and reads live Jira project IDs for context binding (invoked only by Jira administrators).</li>
-    <li><code>read:jira-work</code> &amp; <code>read:jira-user</code> — transiently evaluates issue field values and (when group conditions or Admin-Only Safe Rollout are enabled) reads current user group names in memory during screen load or workflow transition validation.</li>
+    <li><code>read:jira-work</code>, <code>write:jira-work</code> &amp; <code>read:jira-user</code> — required by Atlassian's Jira UI Modifications runtime to evaluate field values, modify live form field state (show/hide, required, read-only, option visibility), and (when group conditions or Admin-Only Safe Rollout are enabled) read current user group names transiently in memory. FieldGuard never creates, deletes, or edits Jira issues in the background.</li>
   </ul>
   <p>No user group lists or issue payloads are persisted or logged outside your Atlassian tenant.</p>
 
